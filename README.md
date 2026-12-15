@@ -99,6 +99,39 @@ Definitions, theorems, lemmas, corollaries and algorithms boxes are also availab
 ]
 ```
 
+## Subslides
+
+A slide can be revealed step by step with `pause`.
+The content after a pause is hidden, such that the layout is the same on all subslides.
+
+```typst
+== Slide
+
+First point.
+#pause()
+
+- Second point.
+#pause()
+- Third point with a *late #pause() ending*.
+```
+
+Content can also be shown on given subslides only.
+With `uncover`, the content takes space when it is hidden, with `only`, it does not.
+Subslides are given as an integer, an array or a string such as `"2-"`, `"-3"` or `"1, 3-4"`.
+
+```typst
+#uncover("2-")[Visible from the second subslide.]
+#only(1)[Only exists on the first subslide.]
+```
+
+Subslides share the same slide number, their counters (figures, equations, definitions, etc.) are only increased once and their labels can be referenced as usual.
+Custom counters can be given in the `counters` argument of `slides`.
+Use `subslides: false` to only keep the last subslide of each slide, for handouts.
+
+Some limitations apply.
+- When a slide with subslides overflows on several pages, each subslide is only made of the pages that it changes. In this case, the pages are broken by Slydst instead of Typst, such that a page is the same each time it is repeated: between top-level elements, between the words of a paragraph, or inside a list item (between the items of its nested lists, between its paragraphs or between the words of a paragraph). The same holds with `subslides: false`, such that the pages are those of the completed subslides. The breaks can differ slightly from those of the same slide without `pause`, `uncover` or `only`: no word is hyphenated at the end of a page, and tables, code blocks and breakable blocks are moved to the next page instead of being broken.
+- These functions can be used inside most elements (blocks, boxes, lists, grids, tables, figures, etc.) but not inside the output of a function that returns contextual content, nor inside nested math functions.
+
 ## Documentation
 
 ### `slides`
@@ -112,6 +145,17 @@ Definitions, theorems, lemmas, corollaries and algorithms boxes are also availab
 - `ratio`: `float` or `ratio` or `int` - width to height ratio
 - `title-color`: `color` or `gradient` - color of title and headings
 - `subslide-numbering:`: `none`or `str` - numbering of subslides,
+- `subslides`: `bool` - whether to show all subslides or only the last one of each slide
+- `counters`: `array` of `counter` - additional counters to freeze during subslides
+
+### `pause`
+
+No argument, the content after the pause is hidden until the next subslide.
+
+### `uncover`, `only`
+
+- `when`: `int` or `array` or `str` - subslides on which the content is shown
+- `body`: `content` - content to show
 
 ### `title-slide`
 

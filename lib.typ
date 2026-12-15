@@ -1,1 +1,1 @@
-#import "slydst.typ": slides, title-slide, default-color, frame, definition, theorem, lemma, corollary, algorithm
+#import "slydst.typ": slides, title-slide, pause, uncover, only, default-color, frame, definition, theorem, lemma, corollary, algorithm

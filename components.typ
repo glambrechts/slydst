@@ -15,7 +15,7 @@
   pagebreak(weak: true)
 }
 
-#let standout(content, fill: default-color.lighten(40%)) = {
+#let standout(content, fill: default-color.lighten(20%)) = {
   pagebreak(weak: true)
   context {
     let space = config.get().space

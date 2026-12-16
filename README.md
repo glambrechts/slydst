@@ -3,7 +3,7 @@
 Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and `#pause` whenever you want.
 
 <kbd><img src="svg/example-01.svg" width="260"></kbd> <kbd><img src="svg/example-02.svg" width="260"></kbd> <kbd><img src="svg/example-05.svg" width="260"></kbd>
-<kbd><img src="svg/example-10.svg" width="260"></kbd> <kbd><img src="svg/example-11.svg" width="260"></kbd> <kbd><img src="svg/example-14.svg" width="260"></kbd>
+<kbd><img src="svg/example-11.svg" width="260"></kbd> <kbd><img src="svg/example-12.svg" width="260"></kbd> <kbd><img src="svg/example-15.svg" width="260"></kbd>
 
 ## Getting started
 
@@ -23,12 +23,12 @@ Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slid
 
 #outline()
 
-= First section
+= Section
 
-== First slide
+== Slide
 
 #figure(
-  image("figure.png", width: 60%),
+  image("figure.png", width: 100%),
   caption: "Caption",
 )
 
@@ -49,16 +49,17 @@ You can also start from the template, with `typst init @preview/slydst` or by [s
 
 ## Subslides
 
-<kbd><img src="svg/example-07.svg" width="260"></kbd> <kbd><img src="svg/example-08.svg" width="260"></kbd> <kbd><img src="svg/example-09.svg" width="260"></kbd>
+<kbd><img src="svg/example-08.svg" width="260"></kbd> <kbd><img src="svg/example-09.svg" width="260"></kbd> <kbd><img src="svg/example-10.svg" width="260"></kbd>
 
 ```typst
-- Write slides in Typst.
-- Title them with headings.
+- Write slides using standard Typst headings.
+  - `= Section` makes a section and `== Title` makes a slide.
 #pause
 - Reveal them step by step.
-- Hidden content keeps its place.
+  - `#pause` hides what follows.
+  - `#reveal` and `#insert` show content on given subslides.
 #pause
-- So nothing moves.
+- Print them as handouts, with `handout: true`.
 ```
 
 - `#pause` hides what follows until the next subslide.
@@ -70,16 +71,16 @@ To share or print, `handout: true` deactivates subslides and keeps only the comp
 <details>
 <summary>Details</summary>
 
-- **Gray mode.** To gray what is not shown yet instead of hiding it, use `hidden: text.with(fill: gray)`, or any function that keeps the layout. Only text can be grayed, as Typst cannot make images and fills transparent.
-- **Long slides.** When a slide with subslides continues on several pages, each subslide only shows the pages that it changes, and goes back to an earlier page if `reveal` or `insert` changes it. Slydst breaks these pages itself, between elements, list items and words, and breaks them identically with `handout: true`. Unlike Typst, it never hyphenates a word across two pages, and moves tables, code blocks and breakable blocks to the next page instead of splitting them.
+- **Gray mode.** To gray what is not shown yet instead of hiding it, use `hidden: text.with(fill: silver)`, or any function that keeps the layout. Only text can be grayed, as Typst cannot make images and fills transparent.
+- **Long slides.** When a slide with subslides continues on several pages, each subslide only shows the pages that it changes, and goes back to an earlier page if `reveal` or `insert` changes it. Slydst breaks these pages itself, between elements, list items and words, and breaks them identically with `handout: true`. Unlike Typst, it never hyphenates a word across two pages, and moves code blocks and breakable blocks to the next page instead of splitting them. Tables and grids are split between their rows, as in Typst.
 - **Counters.** Custom counters (`counter("name")`) that are stepped in slides with subslides must be listed in `counters`.
 - **Limitations.** `pause`, `reveal` and `insert` work in most elements (blocks, lists, tables, figures, equations, etc.), but not in `context`, show rules, titles or functions of other packages. Put such content in `reveal` or `insert` as a whole instead.
 
 </details>
 
-## Boxes
+## Blocks
 
-<kbd><img src="svg/example-11.svg" width="260"></kbd>
+<kbd><img src="svg/example-12.svg" width="260"></kbd>
 
 ```typst
 #theorem(title: "Bayes")[
@@ -89,7 +90,7 @@ To share or print, `handout: true` deactivates subslides and keeps only the comp
 @bayes turns the prior into the posterior.
 ```
 
-`definition`, `theorem`, `lemma`, `corollary`, `proposition`, `remark` and `algorithm` make numbered boxes that can be referenced, and `frame` makes an unnumbered one. All take a `title`, `fill-header`, `fill-body` and `radius`.
+`definition`, `theorem`, `lemma`, `corollary`, `proposition`, `remark` and `algorithm` make numbered blocks that can be referenced, and `frame` makes an unnumbered one. All take a `title`, `fill-header`, `fill-body` and `radius`.
 
 ## Options
 

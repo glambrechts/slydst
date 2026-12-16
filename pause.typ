@@ -569,6 +569,95 @@
   return call(it.func(), fields)
 }
 
+// A table or grid in rows, to cut it between them: its children before, in
+// and after its body rows (the header and footer, repeated on each page, and
+// its lines), and the pauses after each row. None when its cells are not
+// simply placed one after another.
+#let table-rows(it) = {
+  let kind = if it.func() == table { table } else { grid }
+  let columns = it.at("columns", default: auto)
+  let count = if type(columns) == int { columns } else if type(columns) == array { columns.len() } else { 1 }
+  if (it.at("rows", default: auto), it.at("row-gutter", default: auto)).any(x => type(x) == array and x.len() > 1) {
+    return none
+  }
+  let rows = (head: (), body: (), tail: (), lines: (), header: 0, repeat: (true, true))
+  let row = ()
+  let width = 0
+  let span(cells) = cells.map(cell => if cell.func() == kind.cell { cell.at("colspan", default: 1) } else { 1 }).sum(default: 0)
+  for child in it.children {
+    let func = child.func()
+    let placed = child.at("x", default: auto) != auto or child.at("y", default: auto) != auto
+    if func == kind.header and rows.body.len() == 0 and width == 0 {
+      rows.head.push(child)
+      rows.header += calc.ceil(span(child.children.filter(cell => cell.func() not in (kind.hline, kind.vline))) / count)
+      rows.repeat.at(0) = child.at("repeat", default: true)
+    } else if func == kind.footer {
+      rows.tail.push(child)
+      rows.repeat.at(1) = child.at("repeat", default: true)
+    } else if rows.tail.len() > 0 or placed or child.at("rowspan", default: 1) > 1 {
+      return none
+    } else if func == kind.vline {
+      rows.lines.push(child)
+    } else if func == kind.hline and rows.body.len() == 0 and width == 0 {
+      // Lines before the first row go with the header
+      rows.head.push(child)
+    } else if is-pause(child) and width == 0 {
+      if rows.body.len() == 0 {
+        return none
+      }
+      rows.body.last().pauses += 1
+    } else {
+      row.push(child)
+      width += if func == kind.hline or is-pause(child) { 0 } else { span((child,)) }
+      if width >= count {
+        rows.body.push((children: row, pauses: 0))
+        row = ()
+        width = 0
+      }
+    }
+  }
+  if width > 0 {
+    rows.body.push((children: row, pauses: 0))
+  } else if rows.body.len() == 0 {
+    return none
+  } else {
+    rows.tail = row + rows.tail
+  }
+  return rows
+}
+
+// The rows of a table from `first` to `last` (excluded), as Typst shows them
+// on a page, with the pauses between them unless when measuring. The functions
+// of rows receive the position of a row in the whole table.
+#let cut-table(it, rows, range, pauses: true) = {
+  let (first, last) = range
+  let header = if first == 0 or rows.repeat.first() { rows.header } else { 0 }
+  let count = last - first
+  let position(y) = {
+    if y < header { y } else if y < header + count { y - header + rows.header + first } else { y - header - count + rows.header + rows.body.len() }
+  }
+  let fields = it.fields()
+  for name in ("fill", "stroke", "align", "inset").filter(name => type(fields.at(name, default: none)) == function) {
+    let function = fields.at(name)
+    fields.insert(name, (x, y) => function(x, position(y)))
+  }
+  let children = rows.lines + if header > 0 or first == 0 { rows.head }
+  for (n, row) in rows.body.slice(first, last).enumerate() {
+    children += row.children + if pauses and n < count - 1 { (pause,) * row.pauses }
+  }
+  children += if last == rows.body.len() or rows.repeat.last() { rows.tail }
+  return call(it.func(), fields + (children: children))
+}
+
+// Join a part of an item with the next parts on its page, given what they add:
+// the content of a list item, or the rows of a table.
+#let join(item, rest, pauses: true) = {
+  if "table" in item.part {
+    return cut-table(item.part.table.it, item.part.table.rows, (item.part.range.first(), rest.last().range.last()), pauses: pauses)
+  }
+  return join-item(item.elem, rest.join())
+}
+
 // Assemble entries into a stream. A list that is split is made of several
 // lists: one per run of consecutive items of the list on the same page, all
 // shown or all covered with the same styles. The spaces after a run are kept
@@ -581,8 +670,12 @@
   for entry in entries {
     let last = joined.at(-1, default: (part: none))
     if entry.part != none and last.part != none and entry.part.id == last.part.id and entry.page == last.page {
-      let body = entry.elem.at(body-name(entry.elem))
-      rest.last().push(if entry.shown == last.shown { body } else { hide(body) })
+      if "table" in entry.part {
+        rest.last().push(entry.part)
+      } else {
+        let body = entry.elem.at(body-name(entry.elem))
+        rest.last().push(if entry.shown == last.shown { body } else { hide(body) })
+      }
     } else {
       joined.push((..entry, continued: entry.part != none and not entry.part.first))
       rest.push(())
@@ -590,7 +683,7 @@
   }
   joined = joined.zip(rest).map(((entry, rest)) => {
     if rest.len() > 0 {
-      entry.elem = join-item(entry.elem, rest.join())
+      entry.elem = join(entry, rest, pauses: false)
     }
     entry
   })
@@ -766,7 +859,22 @@
 // (`word`). A pause at the end of a part is put after it in the slide.
 #let parts(item, id, width) = {
   let it = item.elem
-  if list-of(it.func()) == none or it.has("label") or item.info.last > 0 {
+  if it.has("label") or item.info.last > 0 {
+    return (item,)
+  }
+  if it.func() in (table, grid) {
+    // A table is cut between its rows, with the pauses between them
+    let rows = table-rows(it)
+    if rows == none or rows.body.len() < 2 {
+      return (item,)
+    }
+    return rows.body.enumerate().map(((n, row)) => {
+      let elem = cut-table(it, rows, (n, n + 1))
+      let part = (id: id, first: n == 0, word: false, table: (it: it, rows: rows), range: (n, n + 1))
+      ((..item, elem: elem, info: scan(elem), part: part),) + ((..item, elem: pause, info: scan(pause)),) * row.pauses
+    }).join()
+  }
+  if list-of(it.func()) == none {
     return (item,)
   }
   // Its words are only cut when it has enough lines (see `paginate`)
@@ -843,7 +951,9 @@
     }
     let same = "part" in item and "part" in last and item.part.id == last.part.id
     if same and page == joined-pages.last() {
-      rest.last() += pauses.map(item => item.elem) + (item.elem.at(body-name(item.elem)),)
+      rest.last() += if "table" in item.part { (item.part,) } else {
+        pauses.map(item => item.elem) + (item.elem.at(body-name(item.elem)),)
+      }
     } else {
       if same and item.part.word {
         rest.last().push(paragraph-end)
@@ -858,7 +968,7 @@
     if rest.len() == 0 {
       return item
     }
-    let elem = join-item(item.elem, rest.join())
+    let elem = join(item, rest)
     (..item, elem: elem, info: scan(elem))
   })
   return (joined + pauses, joined-pages + (none,) * pauses.len())
@@ -989,6 +1099,14 @@
   })
 }
 
+// The first page on which two layouts, the items with their pages, differ.
+#let first-difference(a, b) = {
+  let (a, b) = (a, b).map(layout => layout.map(((index, page)) => (str(index), page)).to-dict())
+  let pages = (a.pairs().filter(((key, page)) => b.at(key, default: none) != page)
+    + b.pairs().filter(((key, page)) => a.at(key, default: none) != page)).map(pair => pair.last())
+  return calc.min(calc.inf, ..pages)
+}
+
 // Replace a slide by its subslides, or by its last one without `subslides`.
 //
 // A slide that overflows continues on other pages. A subslide is then only
@@ -1046,7 +1164,8 @@
       not fits(measure(width: size.width, usual.at(index - indices.first())).height + notes, size)
     })
     // The slide with the page of each of its items, and the pages shown by
-    // each subslide. When the content varies, they are shown from the first.
+    // each subslide. When the content varies, a subslide also shows the pages
+    // from the first one whose items differ from the previous subslide.
     let plans = ()
     if overflows {
       let plan(index) = {
@@ -1058,15 +1177,21 @@
           pages.at(entry.index) = page
         }
         let changed = changed-pages(slide, entries, entry-pages, total)
+        let layout = entries.map(entry => entry.index).zip(entry-pages)
         let (slide, pages) = join-parts(slide, pages)
-        (slide: slide, pages: pages, changed: changed)
+        (slide: slide, pages: pages, changed: changed, layout: layout)
       }
       let common = if not varies { plan(total) }
-      plans = indices.map(index => {
-        let (slide, pages, changed) = if varies { plan(index) } else { common }
+      for index in indices {
+        let (slide, pages, changed, layout) = if varies { plan(index) } else { common }
         let (first, last) = changed.at(index - 1)
-        (slide: slide, pages: pages, first: if varies or not subslides { 0 } else { first }, last: last)
-      })
+        if not subslides {
+          first = 0
+        } else if varies and plans.len() > 0 {
+          first = calc.min(first, first-difference(plans.last().layout, layout))
+        }
+        plans.push((slide: slide, pages: pages, first: first, last: last, layout: layout))
+      }
     }
     let labels = (:)
     for (n, index) in indices.enumerate() {

@@ -61,7 +61,7 @@
   set page(
     width: width,
     height: height,
-    margin: (x: 0.5 * space, top: space, bottom: 0.7 * space),
+    margin: (x: 0.5 * space, top: 0.95 * space, bottom: 0.7 * space),
     header: context {
       let current = here().page()
       let slide = query(heading.where(level: 2)).rev().find(it => it.location().page() <= current)
@@ -83,7 +83,9 @@
     },
     header-ascent: 0%,
     footer: context {
-      set text(fill: gray, 0.86em)
+      set text(0.86em)
+      // Also for a title or a section with its own color
+      show text: set text(fill: gray)
       set align(right)
       if outline {
         let sections = query(heading.where(level: 1).before(here()))

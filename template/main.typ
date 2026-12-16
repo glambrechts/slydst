@@ -1,21 +1,31 @@
 #import "@preview/slydst:0.1.5": *
 
+#let blossom = rgb("#fbd0db")
+#let peach = rgb("#f3d9c4")
+
 #show: slides.with(
-  title: "Slydst: Slides in Typst",
+  title: text(fill: blossom)[Slydst: Slides in Typst],
   subtitle: "A Simple Package",
   authors: "Gaspard Lambrechts",
+  outline: true,
 )
 
-#title()
+#[
+  #set page(fill: default-color.lighten(20%))
+  #set text(fill: white)
+  #title()
+]
 
-#show raw: set block(fill: silver.lighten(65%), width: 100%, inset: 1em)
+#show raw: set block(fill: silver.lighten(65%), width: 100%, inset: 1em, radius: 0.2em)
+#show raw.where(block: true): set text(size: 0.85em)
+#show raw.where(block: false): set text(fill: gray.darken(40%))
 #show ref: set text(fill: default-color)
 
 == Outline
 
 #outline()
 
-= Usage
+= Basic Usage
 
 == Setup
 
@@ -28,19 +38,24 @@ To start, just use the following preamble.
   title: "Insert your title here",
   subtitle: none,
   date: none,
-  authors: (),
+  authors: none,
   layout: "medium",
   ratio: 4/3,
-  color: none,
+  color: default-color,
+  numbering: "1/1",
+  subnumbering: none,
+  outline: false,
+  handout: false,
+  hidden: hide,
+  counters: (),
 )
-
-Insert your content here.
 ```
 
 == Content
 
-- *Level-one headings* correspond to new sections.
-- *Level-two headings* correspond to new slides.
+- *Title* displays the title slide.
+- *Level-one headings* create sections.
+- *Level-two headings* create slides.
 
 ```typst
 #title()
@@ -49,13 +64,13 @@ Insert your content here.
 
 #outline()
 
-= First section
+= Section
 
-== First slide
+== Slide
 
 #figure(
-    image("figure.png", width: 60%),
-    caption: "Caption",
+  image("figure.png", width: 100%),
+  caption: "Caption",
 )
 ```
 
@@ -65,29 +80,37 @@ Insert your content here.
 
 Note that level-three headings do not break pages.
 
+= Subslides Features
+
 == Subslides
 
+Any content can be paused with `#pause`.
+
 ```typst
-- Write slides in Typst.
-- Title them with headings.
+- Write slides using standard Typst headings.
+  - `= Section` makes a section and `== Title` makes a slide.
 #pause
 - Reveal them step by step.
-- Hidden content keeps its place.
+  - `#pause` hides what follows.
+  - `#reveal` and `#insert` show content on given subslides.
 #pause
-- So nothing moves.
+- Print them as handouts, with `handout: true`.
 ```
 
-- Write slides in Typst.
-- Title them with headings.
+- Write slides using standard Typst headings.
+  - `= Section` makes a section and `== Title` makes a slide.
 #pause
 - Reveal them step by step.
-- Hidden content keeps its place.
+  - `#pause` hides what follows.
+  - `#reveal` and `#insert` show content on given subslides.
 #pause
-- So nothing moves.
+- Print them as handouts, with `handout: true`.
 
-= Components
+= Additional Features
 
-== Theorems and references
+== Blocks
+
+Many blocks can be added, labeled with `<label>` and referenced with `@label`.
 
 #definition(title: "Conditional probability")[
   For events $A$ and $B$ with $P(B) > 0$, $P(A | B) = P(A inter B) \/ P(B)$.
@@ -95,7 +118,7 @@ Note that level-three headings do not break pages.
 
 #v(1em)
 
-#theorem(title: "Bayes", fill-header: rgb("#f3d9c4"))[
+#theorem(title: "Bayes", fill-header: peach)[
   For events $A$ and $B$ with $P(A) > 0$ and $P(B) > 0$,
   $ P(A | B) = (P(B | A) thin P(A)) / P(B). $
 ] <bayes>
@@ -113,8 +136,9 @@ dividing by $P(B)$ gives the result. #h(1fr) $square$
 
 == Summary
 
-- Slydst provides simple slides.
-- Slides are named according to the headings.
-- Subslides and some components are available.
+- *Slides* are made with `#title` and headings.
+- *Subslides* reveal content with `#pause`, `#reveal` and `#insert`.
+- *Blocks* such as `#theorem` are numbered and can be referenced.
+- *Options* of `slides` set the layout, color, numbering and handouts.
 
-#standout[Questions?]
+#standout[#text(fill: blossom)[Questions?]]

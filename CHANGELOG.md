@@ -5,8 +5,8 @@
 ### New
 
 - Subslides with `#pause`, `#reveal` and `#insert`, and the `handout`, `hidden` and `counters` options.
-- `#standout[...]` slides, and `proposition` and `remark` boxes.
-- Boxes can be referenced with `@label`.
+- `#standout[...]` slides, and `proposition` and `remark` blocks.
+- Blocks can be referenced with `@label`.
 - `numbering` and `subnumbering` take numbering patterns, such as `"1/1"` or `"(i)"`.
 - `outline: true` shows the current section in the footer.
 - Headings show their numbering, if any.
@@ -17,7 +17,7 @@
 - `#title-slide[...]` is now `#title[...]`.
 - `title-color` is now `color`.
 - `subslide-numbering` is now `subnumbering`, and also numbers the first page of a slide.
-- Boxes are figures: they are counted by `counter(figure.where(kind: "theorem"))` instead of `counter("theorem")`, and their content is aligned to the start.
+- Blocks are figures: they are counted by `counter(figure.where(kind: "theorem"))` instead of `counter("theorem")`, and their content is aligned to the start.
 - The content of a slide ends slightly higher, so a full slide may continue on another page.
 
 ### Fixes

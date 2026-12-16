@@ -1,50 +1,24 @@
 # Slydst
 
-Create simple static slides with Typst.
+Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and `#pause` whenever you want.
 
-Slydst allows the creation of slides using Typst headings.
-This simplicity comes at the expense of dynamic content such as subslide animations.
-For more complete and complex slides functionalities, see other tools such as Polylux.
+<kbd><img src="svg/example-01.svg" width="260"></kbd> <kbd><img src="svg/example-02.svg" width="260"></kbd> <kbd><img src="svg/example-05.svg" width="260"></kbd>
+<kbd><img src="svg/example-10.svg" width="260"></kbd> <kbd><img src="svg/example-11.svg" width="260"></kbd> <kbd><img src="svg/example-14.svg" width="260"></kbd>
 
-See the [preview](#example) below.
-
-## Quick start
-
-Just use the following command.
-
-```bash
-typst init @preview/slydst directory
-```
-
-Or [select the Slydst template](https://typst.app/universe/package/slydst) in the Typst app.
-
-## Usage
-
-To start, just use the following preamble (only the title is required).
+## Getting started
 
 ```typst
 #import "@preview/slydst:0.1.5": *
 
 #show: slides.with(
-  title: "Slydst: Slides with Typst",
-  subtitle: none,
+  title: "Slydst: Slides in Typst",
+  subtitle: "A simple package",
+  authors: "Gaspard Lambrechts",
   date: none,
-  authors: ("Gaspard Lambrechts",),
-  layout: "medium",
-  ratio: 4/3,
-  title-color: none,
-  subslide-numbering: none,
 )
 
-Insert your content here.
-```
+#title()
 
-Then, insert your content.
-- **Level-one headings** corresponds to new sections.
-- **Level-two headings** corresponds to new slides.
-- Blank space can be filled with **vertical spaces** like `#v(1fr)`.
-
-```typst
 == Outline
 
 #outline()
@@ -53,122 +27,83 @@ Then, insert your content.
 
 == First slide
 
-#figure(image("figure.png", width: 60%), caption: "Caption")
+#figure(
+  image("figure.png", width: 60%),
+  caption: "Caption",
+)
 
 #v(1fr)
 
 #lorem(20)
+
+#standout[Questions?]
 ```
 
-## Title page
+- `#title()` makes the title slide from the `title`, `subtitle`, `date` and `authors` arguments of `slides`. Alternatively, `#title[...]` makes a title slide from the provided content.
+- `= Section` makes a section slide.
+- `== Slide` makes a slide with this title, which continues on the next page when it is too long.
+- `#standout[Questions?]` makes a standout slide, whose color can be changed with the `fill` argument.
+- Everything else is standard Typst, such as `#v(1fr)` to fill the remaining space.
 
-Alternatively, you can omit the title argument and write your own title page.
-Note that the subtitle, date and authors arguments will be ignored in that case.
-
-```typst
-#show: slides.with(
-  layout: "medium",
-)
-
-#align(center + horizon)[
-  #text(2em, default-color)[*Slydst: Slides in Typst*]
-]
-
-Insert your content here.
-```
-
-We advise the use of the `title-slide` function that ensures a proper centering and no page numbering.
-
-```typst
-#show: slides
-
-#title-slide[
-  #text(2em, default-color)[*Slydst: Slides in Typst*]
-]
-
-Insert your content here.
-```
-
-## Components
-
-Definitions, theorems, lemmas, corollaries and algorithms boxes are also available.
-
-```typst
-#definition(title: "An interesting definition")[
-  #lorem(20)
-]
-```
+You can also start from the template, with `typst init @preview/slydst` or by [selecting the Slydst template](https://typst.app/universe/package/slydst).
 
 ## Subslides
 
-A slide can be revealed step by step with `pause`.
-The content after a pause is hidden, such that the layout is the same on all subslides.
+<kbd><img src="svg/example-07.svg" width="260"></kbd> <kbd><img src="svg/example-08.svg" width="260"></kbd> <kbd><img src="svg/example-09.svg" width="260"></kbd>
 
 ```typst
-== Slide
-
-First point.
-#pause()
-
-- Second point.
-#pause()
-- Third point with a *late #pause() ending*.
+- Write slides in Typst.
+- Title them with headings.
+#pause
+- Reveal them step by step.
+- Hidden content keeps its place.
+#pause
+- So nothing moves.
 ```
 
-Content can also be shown on given subslides only.
-With `uncover`, the content takes space when it is hidden, with `only`, it does not.
-Subslides are given as an integer, an array or a string such as `"2-"`, `"-3"` or `"1, 3-4"`.
+- `#pause` hides what follows until the next subslide.
+- `#reveal(when)[...]` shows its content on given subslides only, such as `2`, `(1, 3)`, `"2-"`, `"-3"` or `"1, 3-4"`.
+- `#insert(when)[...]` does the same, but takes no space when its content is absent.
+
+To share or print, `handout: true` deactivates subslides and keeps only the completed slides.
+
+<details>
+<summary>Details</summary>
+
+- **Gray mode.** To gray what is not shown yet instead of hiding it, use `hidden: text.with(fill: gray)`, or any function that keeps the layout. Only text can be grayed, as Typst cannot make images and fills transparent.
+- **Long slides.** When a slide with subslides continues on several pages, each subslide only shows the pages that it changes, and goes back to an earlier page if `reveal` or `insert` changes it. Slydst breaks these pages itself, between elements, list items and words, and breaks them identically with `handout: true`. Unlike Typst, it never hyphenates a word across two pages, and moves tables, code blocks and breakable blocks to the next page instead of splitting them.
+- **Counters.** Custom counters (`counter("name")`) that are stepped in slides with subslides must be listed in `counters`.
+- **Limitations.** `pause`, `reveal` and `insert` work in most elements (blocks, lists, tables, figures, equations, etc.), but not in `context`, show rules, titles or functions of other packages. Put such content in `reveal` or `insert` as a whole instead.
+
+</details>
+
+## Boxes
+
+<kbd><img src="svg/example-11.svg" width="260"></kbd>
 
 ```typst
-#uncover("2-")[Visible from the second subslide.]
-#only(1)[Only exists on the first subslide.]
+#theorem(title: "Bayes")[
+  $ P(A | B) = (P(B | A) P(A)) / P(B). $
+] <bayes>
+
+@bayes turns the prior into the posterior.
 ```
 
-Subslides share the same slide number, their counters (figures, equations, definitions, etc.) are only increased once and their labels can be referenced as usual.
-Custom counters can be given in the `counters` argument of `slides`.
-Use `subslides: false` to only keep the last subslide of each slide, for handouts.
+`definition`, `theorem`, `lemma`, `corollary`, `proposition`, `remark` and `algorithm` make numbered boxes that can be referenced, and `frame` makes an unnumbered one. All take a `title`, `fill-header`, `fill-body` and `radius`.
 
-Some limitations apply.
-- When a slide with subslides overflows on several pages, each subslide is only made of the pages that it changes. In this case, the pages are broken by Slydst instead of Typst, such that a page is the same each time it is repeated: between top-level elements, between the words of a paragraph, or inside a list item (between the items of its nested lists, between its paragraphs or between the words of a paragraph). The same holds with `subslides: false`, such that the pages are those of the completed subslides. The breaks can differ slightly from those of the same slide without `pause`, `uncover` or `only`: no word is hyphenated at the end of a page, and tables, code blocks and breakable blocks are moved to the next page instead of being broken.
-- These functions can be used inside most elements (blocks, boxes, lists, grids, tables, figures, etc.) but not inside the output of a function that returns contextual content, nor inside nested math functions.
+## Options
 
-## Documentation
+| Argument | Default | Description |
+| --- | --- | --- |
+| `title`, `subtitle`, `date`, `authors` | `none` | Content of the title slide. `authors` can be an array. |
+| `layout` | `"medium"` | Size of the slides: `"small"`, `"medium"` or `"large"`. |
+| `ratio` | `4/3` | Width to height ratio, such as `16/9`. |
+| `color` | `default-color` | Color of the titles. The constant `default-color` is `blue.darken(40%)`. |
+| `numbering` | `"1/1"` | Numbering of the slides in the footer, such as `"1"`, or `none`. A second number is the total. |
+| `subnumbering` | `none` | Numbering in the title of a slide that overflows on several pages (or is broken with `#pagebreak()`), such as `"(i)"` or `"(1/1)"`. |
+| `outline` | `false` | Whether to show the current section in the footer, or the title before the first section. |
+| `handout` | `false` | Whether to keep only the completed subslides. |
+| `hidden` | `hide` | Function applied to what is not shown yet. |
+| `counters` | `()` | Custom counters stepped in slides with subslides. |
 
-### `slides`
-
-- `content`: `content` - content of the presentation
-- `title`: `str` - title (required)
-- `subtitle`: `str` - subtitle
-- `date`: `str` - date
-- `authors`: `array` of `content` or `content` - list of authors or author content
-- `layout`: `str in ("small", "medium", "large")` - layout selection
-- `ratio`: `float` or `ratio` or `int` - width to height ratio
-- `title-color`: `color` or `gradient` - color of title and headings
-- `subslide-numbering:`: `none`or `str` - numbering of subslides,
-- `subslides`: `bool` - whether to show all subslides or only the last one of each slide
-- `counters`: `array` of `counter` - additional counters to freeze during subslides
-
-### `pause`
-
-No argument, the content after the pause is hidden until the next subslide.
-
-### `uncover`, `only`
-
-- `when`: `int` or `array` or `str` - subslides on which the content is shown
-- `body`: `content` - content to show
-
-### `title-slide`
-
-- `content`: `content` - content of the slide
-
-### `definition`, `theorem`, `lemma`, `corollary`, `algorithm`
-
-- `content`: `content` - content of the block
-- `title`: `str` - title of the block
-- `fill-header`: `color` - color of the header (inferred if only `fill-body` is specified)
-- `fill-body`: `color` - color of the body (inferred if only `fill-header` is specified)
-- `radius`: `length` - radius of the corners of the block
-
-## Example
-
-<kbd><img src="svg/example-01.svg" width="300"></kbd> <kbd><img src="svg/example-02.svg" width="300"></kbd> <kbd><img src="svg/example-03.svg" width="300"></kbd> <kbd><img src="svg/example-04.svg" width="300"></kbd> <kbd><img src="svg/example-05.svg" width="300"></kbd> <kbd><img src="svg/example-06.svg" width="300"></kbd> <kbd><img src="svg/example-07.svg" width="300"></kbd> <kbd><img src="svg/example-08.svg" width="300"></kbd> <kbd><img src="svg/example-09.svg" width="300"></kbd> <kbd><img src="svg/example-10.svg" width="300"></kbd>
+Upgrading from 0.1? See the [changelog](CHANGELOG.md).

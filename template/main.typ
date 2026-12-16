@@ -4,10 +4,12 @@
   title: "Slydst: Slides in Typst",
   subtitle: "A Simple Package",
   authors: "Gaspard Lambrechts",
-  subslide-numbering: "(i)",
 )
 
+#title()
+
 #show raw: set block(fill: silver.lighten(65%), width: 100%, inset: 1em)
+#show ref: set text(fill: default-color)
 
 == Outline
 
@@ -23,14 +25,13 @@ To start, just use the following preamble.
 #import "@preview/slydst:0.1.5": *
 
 #show: slides.with(
-  title: "Insert your title here", // Required
+  title: "Insert your title here",
   subtitle: none,
   date: none,
   authors: (),
   layout: "medium",
   ratio: 4/3,
-  title-color: none,
-  subslide-numbering: none,
+  color: none,
 )
 
 Insert your content here.
@@ -38,11 +39,12 @@ Insert your content here.
 
 == Content
 
-- *Level-one headings* corresponds to new sections.
-- *Level-two headings* corresponds to new slides.
-- Blank space can be filled with *vertical spaces* like `#v(1fr)`.
+- *Level-one headings* correspond to new sections.
+- *Level-two headings* correspond to new slides.
 
 ```typst
+#title()
+
 == Outline
 
 #outline()
@@ -51,46 +53,68 @@ Insert your content here.
 
 == First slide
 
-#figure(image("figure.png", width: 60%), caption: "Caption")
-
-#v(1fr)
-
-#lorem(20)
+#figure(
+    image("figure.png", width: 60%),
+    caption: "Caption",
+)
 ```
 
-...and longer slides can be automatically numbered.
+...and longer slides continue on the next page.
 
 === Subsubtitles
 
 Note that level-three headings do not break pages.
 
+== Subslides
+
+```typst
+- Write slides in Typst.
+- Title them with headings.
+#pause
+- Reveal them step by step.
+- Hidden content keeps its place.
+#pause
+- So nothing moves.
+```
+
+- Write slides in Typst.
+- Title them with headings.
+#pause
+- Reveal them step by step.
+- Hidden content keeps its place.
+#pause
+- So nothing moves.
+
 = Components
 
-== Definitions, theorems and others
+== Theorems and references
 
-#definition(title: "An interesting definition")[
-  #lorem(10)
-]
+#definition(title: "Conditional probability")[
+  For events $A$ and $B$ with $P(B) > 0$, $P(A | B) = P(A inter B) \/ P(B)$.
+] <conditional>
 
-#theorem(title: "An interesting theorem", fill-header: orange.lighten(65%), radius: 0.2em)[
-  Let $p(x, y)$ a probability distribution, we have,
-  $
-    p(x, y) &= p(x) p(y | x).
-  $
-]
+#v(1em)
 
-#lemma(title: "An interesting lemma")[
-  #lorem(20)
-]
+#theorem(title: "Bayes", fill-header: rgb("#f3d9c4"))[
+  For events $A$ and $B$ with $P(A) > 0$ and $P(B) > 0$,
+  $ P(A | B) = (P(B | A) thin P(A)) / P(B). $
+] <bayes>
 
-#corollary(title: "An interesting corollary")[
-  #lorem(30)
+_Proof._ By @conditional, $P(A | B) thin P(B) = P(A inter B) = P(B | A) thin P(A)$, and
+dividing by $P(B)$ gives the result. #h(1fr) $square$
+
+#v(1em)
+
+#remark[
+  @bayes turns the prior $P(A)$ into the posterior $P(A | B)$.
 ]
 
 = Summary
 
 == Summary
 
-- Slydst provides simple static slides.
+- Slydst provides simple slides.
 - Slides are named according to the headings.
-- Some more components are available.
+- Subslides and some components are available.
+
+#standout[Questions?]

@@ -1,4 +1,4 @@
-#import "@preview/slydst:0.1.5": *
+#import "@preview/slydst:0.2.0": *
 
 #let blossom = rgb("#fbd0db")
 #let peach = rgb("#f3d9c4")
@@ -32,7 +32,7 @@
 To start, just use the following preamble.
 
 ```typst
-#import "@preview/slydst:0.1.5": *
+#import "@preview/slydst:0.2.0": *
 
 #show: slides.with(
   title: "Insert your title here",

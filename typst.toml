@@ -1,6 +1,6 @@
 [package]
 name = "slydst"
-version = "0.1.5"
+version = "0.2.0"
 compiler = "0.15.0"
 entrypoint = "lib.typ"
 authors = ["Gaspard Lambrechts <https://github.com/glambrechts>"]

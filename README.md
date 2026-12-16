@@ -8,7 +8,7 @@ Create slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and
 ## Getting started
 
 ```typst no-run
-#import "@preview/slydst:0.1.5": *
+#import "@preview/slydst:0.2.0": *
 
 #show: slides.with(
   title: "Slydst: Slides in Typst",

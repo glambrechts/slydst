@@ -1,5 +1,6 @@
-png
-checklist.typ
+png/
+readme.sh
+README.html
 template/main.pdf
 template/lib.typ
 template/slydst.typ
